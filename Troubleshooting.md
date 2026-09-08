@@ -330,7 +330,7 @@ Each is a deliberate refusal, not a crash, and it repeats until the condition cl
 
 | Line | Meaning | What to do |
 |---|---|---|
-| `ABORT: Brave Sync is enabled` (or `sync_metadata present`) | top-level `sync_metadata` in the file; injected nodes would corrupt sync metadata and upload to every device | turn Brave Sync off. Nothing was damaged. |
+| `ABORT: Brave Sync is enabled` | top-level `sync_metadata` in the file; injected nodes would corrupt sync metadata and upload to every device | turn Brave Sync off. Nothing was damaged. |
 | `ABORT: unexpected version` | `version != 1` | stop; the format changed. Report it with your Brave version. |
 | `ABORT: missing root ...` | one of `bookmark_bar`, `other`, `synced` absent | as above |
 | `ABORT: stored checksum does not match` | something else is editing the file, or a Brave upgrade changed the digest | run the checksum check in [SETUP.md, Verify your install](https://github.com/rajatrv-fullstack/raindrop-brave-sync/blob/main/SETUP.md#verify-your-install). If it fails on a file Brave itself just wrote, report it. |
