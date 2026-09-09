@@ -6,6 +6,8 @@ Everything below assumes a working install per [SETUP.md](https://github.com/raj
 
 ---
 
+> **Health check:** `~/.raindrop-sync/bin/doctor.sh` (1.1.0 and later). The profile the installer chose is in `~/.raindrop-sync/config.json`; every snippet below reads it from there.
+
 ## Cadence: what runs, when, and what it touches
 
 | Component | Started by | How often | Touches |
@@ -136,7 +138,7 @@ python3 -c 'import json;d=json.load(open("'"$HOME"'/.raindrop-sync/applied.json"
 # every node in the live file that carries the marker (read-only)
 python3 - <<'EOF'
 import json, os
-p = os.path.expanduser("~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks")
+p = json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"] + "/Bookmarks"
 def walk(n, path=""):
     path = f"{path}/{n['name']}" if path else n["name"]
     if (n.get("meta_info") or {}).get("raindrop_sync") == "v1":
@@ -348,7 +350,7 @@ The extension id is the first 16 bytes of the SHA-256 of the DER-encoded public 
 The install touched six places. Nothing here deletes a bookmark: the tool is additive, and so is its removal.
 
 ```bash
-# 1. Stop and remove the fallback agent (launchctl unload <plist> is the older equivalent)
+# 1. Stop and remove the fallback agent
 launchctl bootout gui/$(id -u)/com.raindrop-sync.apply
 rm ~/Library/LaunchAgents/com.raindrop-sync.apply.plist
 

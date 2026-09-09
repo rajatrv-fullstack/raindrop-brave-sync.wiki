@@ -440,7 +440,7 @@ To check any `Bookmarks` file:
 ```bash
 python3 - <<'EOF'
 import json, os
-p = os.path.expanduser("~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks")
+p = json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"] + "/Bookmarks"
 doc = json.load(open(p))
 print("match:", checksum(doc) == doc["checksum"])   # checksum() from above
 EOF

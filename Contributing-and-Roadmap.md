@@ -70,7 +70,7 @@ These are the highest-value work on the board and the least code. Each issue con
 
 ```bash
 LAB=/tmp/lab; rm -rf "$LAB"; mkdir -p "$LAB/Default"
-cp "$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks" "$LAB/Default/"
+cp "$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"])')/Bookmarks" "$LAB/Default/"
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   --user-data-dir="$LAB" --no-first-run --enable-logging=stderr --v=0
 ```
@@ -102,7 +102,7 @@ and a file-writer dry run against a copied `Bookmarks` looks like this:
 
 ```bash
 T=/tmp/applytest; rm -rf $T; mkdir -p $T/profile $T/root
-cp "$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks" $T/profile/
+cp "$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"])')/Bookmarks" $T/profile/
 # stage a desired.json in $T/root, then:
 RAINDROP_SYNC_PROFILE=$T/profile RAINDROP_SYNC_ROOT=$T/root python3 src/apply_brave.py
 ```

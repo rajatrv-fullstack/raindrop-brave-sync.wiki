@@ -142,7 +142,7 @@ The extension talks to `native_host.py` over standard input and output, using Ch
 
 | Request | Reply | Notes |
 |---|---|---|
-| `{"op": "ping"}` | `{"ok": true, "version": "1.0.0"}` | Used by the manual test in SETUP.md, which pipes a frame straight into the script and bypasses Brave |
+| `{"op": "ping"}` | `{"ok": true, "version": "<VERSION from src/native_host.py>"}` | Used by the manual test in SETUP.md, which pipes a frame straight into the script and bypasses Brave |
 | `{"op": "pending", "client": "brave"}` | `{"items": [...], "reset_folders": [...]}` | `items` is every `desired.json` entry whose `raindrop_id` has no row with status `created` or `already_present` for this `client`. `reset_folders` is the contents of `reset_folders.json`, included only when `items` is non-empty. With no `desired.json`, the reply is `{"items": []}`; with an unreadable one, `{"items": [], "error": "desired unreadable"}` |
 | `{"op": "applied", "client": "brave", "results": [...]}` | `{"ok": true, "recorded": n}` | Each result is `{raindrop_id, status, bookmark_id?, created_folders?, error?}`; the host upserts one `extension_applied` row per result, copying `url` from `desired.json` |
 | anything else | `{"ok": false, "error": "unknown op"}` | Logged |

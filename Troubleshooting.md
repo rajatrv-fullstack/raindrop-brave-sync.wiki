@@ -6,6 +6,8 @@ Two rules before you start. First, **never test a fix against your live profile*
 
 ---
 
+> **Since 1.1.0, run the doctor first:** `~/.raindrop-sync/bin/doctor.sh` prints one `ok`, `warn` or `FAIL` line per check (interpreter, tree, key, manifests, host ping through the wrapper, profile, Brave Sync, launchd, token presence, ledger tables, extension contact) and never prints the token. Most entries below start from a `FAIL` line it gives you.
+
 ## Symptom table
 
 | What you see | Where | Most likely cause | Section |
@@ -49,7 +51,7 @@ Then prove the host itself works, bypassing the browser:
 ```bash
 python3 -c 'import struct,sys; m=b"{\"op\":\"ping\"}"; sys.stdout.buffer.write(struct.pack("@I",len(m))+m)' \
   | ~/.raindrop-sync/bin/native_host.py | tail -c +5
-# expect exactly: {"ok": true, "version": "1.0.0"}
+# expect: {"ok": true, "version": "<VERSION from src/native_host.py>"}
 ```
 
 If that answers and the extension still does nothing, the problem is the manifest, not the host. The decisive evidence is Brave's own stderr from a throwaway profile:
@@ -78,7 +80,7 @@ If that answers and the extension still does nothing, the problem is the manifes
 ```bash
 python3 - <<'EOF'
 import json, os
-p = json.load(open(os.path.expanduser("~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Preferences")))
+p = json.load(open(json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"] + "/Preferences"))
 for ext_id, s in p["extensions"]["settings"].items():
     if s.get("disable_reasons"):
         print(ext_id, "location:", s.get("location"), "disable_reasons:", s["disable_reasons"])
@@ -242,7 +244,7 @@ pgrep -x "Brave Browser"              # expect no output
 
 # 2. Confirm the live file is the problem
 python3 -c 'import json,os,sys
-p=os.path.expanduser("~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks")
+p=json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"] + "/Bookmarks"
 d=json.load(open(p)); print("version",d.get("version"),"roots",sorted(d.get("roots",{})))' \
   || echo "does not parse"
 
@@ -255,7 +257,7 @@ ls -t ~/.raindrop-sync/backups/ | head
 ```bash
 B=~/.raindrop-sync/backups/Bookmarks.<TIMESTAMP>
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("version",d["version"],"roots",sorted(d["roots"]))' "$B"
-cp "$B" "$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Bookmarks"
+cp "$B" "$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.raindrop-sync/config.json")))["profile"])')/Bookmarks"
 # start Brave and confirm the bar is back
 ```
 
